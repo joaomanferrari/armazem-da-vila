@@ -5,8 +5,8 @@ import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 import { createTheme, CssBaseline, ThemeProvider } from '@mui/material';
 import { makeStore, restore, savedCart } from '../store/cart';
 const theme = createTheme({
-  palette: { primary: { main: '#22563f' }, background: { default: '#f6f5ef', paper: '#fffef9' }, text: { primary: '#1d3228' } },
-  shape: { borderRadius: 5 },
+  palette: { primary: { main: '#204a38' }, background: { default: '#f7f4eb', paper: '#fffdf8' }, text: { primary: '#20392d' } },
+  shape: { borderRadius: 7 },
   typography: { fontFamily: 'Arial, Helvetica, sans-serif', button: { textTransform: 'none', fontWeight: 650 } },
   components: { MuiButton: { defaultProps: { disableElevation: true } } }
 });
