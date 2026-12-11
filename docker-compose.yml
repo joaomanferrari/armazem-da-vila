@@ -11,6 +11,12 @@ x-db: &db
     timeout: 3s
     retries: 30
 services:
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3010}:3000"
+    depends_on:
+      api: { condition: service_healthy }
   api:
     build: ./backend
     environment:
