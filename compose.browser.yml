@@ -1,0 +1,8 @@
+# Execute junto com docker-compose.yml e um nome de projeto exclusivo (-p).
+services:
+  api:
+    image: mercado-remopt-local-api
+    ports: !override ["127.0.0.1:3111:3001"]
+  web:
+    image: mercado-remopt-local-web
+    ports: !override ["127.0.0.1:3110:3000"]
