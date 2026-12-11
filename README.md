@@ -1,6 +1,6 @@
 # Armazém da Vila
 
-Mercado online desenvolvido para o teste de estágio em desenvolvimento web da REMOPT. O catálogo mostra preço e saldo de 12 produtos. A pessoa escolhe a quantidade, monta a cesta e finaliza a compra. O histórico conserva o preço praticado em cada venda.
+Mercado online desenvolvido para o teste de estágio em desenvolvimento web da REMOPT. O catálogo mostra preço e saldo de 12 produtos em uma grade responsiva. É possível buscar por nome, filtrar por categoria e montar a cesta. O histórico conserva o preço praticado em cada venda.
 
 ## Executar
 
@@ -35,10 +35,10 @@ npm ci
 npx playwright install chromium
 npx playwright test
 cd ..
-docker compose -p mercado-ensaio-1 -f docker-compose.yml -f compose.browser.yml stop
+docker compose -p mercado-ensaio-1 -f docker-compose.yml -f compose.browser.yml down --volumes
 ```
 
-O navegador acessa a instância de ensaio em 3110. O teste realiza compras reais nessa instância e consome o estoque de aveia para simular outro cliente. Para usar Edge já instalado, defina BROWSER_CHANNEL como msedge antes de executar o Playwright.
+O navegador acessa a instância de ensaio em 3110. A suíte verifica a grade em desktop e celular, as imagens locais, a busca, os filtros e a navegação pela cesta. O teste de compra usa pedidos reais nessa instância e consome o estoque de aveia para simular outro cliente. O último comando remove o ambiente de ensaio e seu volume. Para usar Edge já instalado, defina `BROWSER_CHANNEL=msedge`. Use `BROWSER_BASE_URL` para apontar para outra instância de teste.
 
 ## Organização
 
@@ -50,9 +50,10 @@ O navegador acessa a instância de ensaio em 3110. O teste realiza compras reais
 | backend/src/models.ts e middlewares/ | Modelos e relações Sequelize, conexão e tratamento de erros |
 | backend/tests/ | Testes de integração com PostgreSQL |
 | frontend/src/app/ | Páginas Next.js em React e TypeScript, tema MUI e provedores |
-| frontend/src/components/ | Linhas do catálogo, controles de quantidade e cesta |
-| frontend/src/store/ e services/ | Slice Redux Toolkit, persistência, cliente HTTP e tipos |
-| frontend/tests/ | Jornada completa no Playwright |
+| frontend/src/components/ | Cabeçalho, cartões do catálogo, controles de quantidade e cesta |
+| frontend/src/store/ e services/ | Slice Redux Toolkit, persistência, cliente HTTP, tipos e metadados do catálogo |
+| frontend/public/img/ | Fotografias locais, copiadas para a imagem final do frontend |
+| frontend/tests/ | Jornada de compra e verificação do catálogo no Playwright |
 | docker-compose.yml | Serviços, rede, saúde e volume |
 
 ## API
@@ -102,11 +103,31 @@ Os valores monetários são INTEGER. Dez e vinte centavos somam exatamente trint
 
 ## Como a interface acompanha o estoque
 
-O catálogo permite buscar inclusive sem acentos. A cesta Redux guarda pares de produto e quantidade. O reducer aplica o limite de estoque conhecido, e os componentes calculam os subtotais e o total estimado. O navegador restaura a cesta do localStorage após a hidratação. Quando o armazenamento está indisponível, a cesta funciona em memória.
+A busca aceita nomes sem acentos e pode ser combinada com os filtros Mercearia, Frescos e Ovos e laticínios. As categorias e imagens são metadados do catálogo no frontend, em `frontend/src/services/catalog.ts`. A API continua sendo a fonte dos preços e estoques.
+
+A cesta Redux guarda pares de produto e quantidade. No desktop, o resumo acompanha a rolagem. No celular, a cesta abre em um painel pelo cabeçalho ou pela barra inferior exibida quando há itens. O reducer aplica o limite de estoque conhecido, e os componentes calculam os subtotais e o total estimado. O navegador restaura a cesta do localStorage após a hidratação. Quando o armazenamento está indisponível, a cesta funciona em memória.
 
 Durante o envio, a interface bloqueia a finalização. Após sucesso, limpa a cesta, mostra o total confirmado e consulta o estoque. Em erro, conserva a cesta e recarrega os saldos. Uma linha que excede o novo estoque precisa ser ajustada ou removida. Ao abrir o histórico, a página consulta a API novamente.
 
 O navegador chama /api na mesma origem da página. Uma regra do Next encaminha a requisição para http://api:3001 na rede privada do Compose. O backend acessa db:5432. Essa configuração dispensa liberar origens externas por CORS.
+
+## Origem das fotografias
+
+Fotografias ilustrativas baixadas e armazenadas em `frontend/public/img`. A [licença Pexels](https://www.pexels.com/license/) permite o uso em lojas virtuais e a adaptação. Os links abaixo identificam as páginas originais.
+
+- [arroz](https://www.pexels.com/photo/rice-grains-on-a-wooden-plate-8251404/)
+- [aveia](https://www.pexels.com/photo/black-pot-with-oats-11112771/)
+- [azeite](https://www.pexels.com/photo/bottle-of-olive-oil-16486887/)
+- [banana](https://www.pexels.com/photo/close-up-shot-of-bananas-on-a-plate-6146115/)
+- [cafe](https://www.pexels.com/photo/roasted-coffee-beans-in-rustic-bowl-display-28758736/)
+- [farinha](https://www.pexels.com/photo/a-flour-on-the-bowl-6937474/)
+- [feijao](https://www.pexels.com/photo/close-up-of-dried-pinto-beans-background-35253643/)
+- [leite](https://www.pexels.com/photo/bottle-and-glass-of-milk-on-desk-5946733/)
+- [penne](https://www.pexels.com/photo/close-up-shot-of-raw-penne-pasta-7804784/)
+- [molho](https://www.pexels.com/photo/photo-of-a-black-spoon-in-a-pot-with-tomato-sauce-4871235/)
+- [ovos](https://www.pexels.com/photo/natural-brown-eggs-in-a-rustic-carton-32405067/)
+- [manteiga](https://www.pexels.com/photo/close-up-shot-of-a-wooden-butter-knife-and-a-butter-on-a-white-plate-8188933/)
+- [despensa](https://www.pexels.com/photo/table-with-ingredients-to-make-a-pasta-16670238/)
 
 ## Limites e evolução
 
@@ -116,4 +137,6 @@ Se uma resposta de compra se perder depois do commit, uma repetição manual pod
 
 ## Uso de IA e conferência
 
-O Codex auxiliou na leitura do enunciado, implementação, escrita dos testes e documentação. A conferência incluiu compilação, checagem de tipos e lint nas duas aplicações, requisições reais, testes com PostgreSQL e uma compra no navegador. Os 11 testes da API passaram, incluindo concorrência e falha provocada durante a baixa. O Playwright passou no Edge em desktop e em viewport de celular. Depois da reinicialização dos containers de ensaio, o catálogo e as compras continuaram idênticos. A validação de celular utilizou emulação de viewport. A cobertura de acessibilidade inclui controles rotulados, foco visível e HTML semântico, com auditoria por leitor de tela ainda pendente.
+O Codex auxiliou na leitura do enunciado, implementação inicial, criação da prévia visual, integração da interface aprovada, testes e documentação. As fotografias são de banco de imagens e têm suas fontes listadas neste README.
+
+A conferência incluiu build e inicialização pelo Docker Compose, checagem de tipos e lint nas duas aplicações e 11 testes da API com PostgreSQL, incluindo concorrência e rollback. Os dois testes Playwright passaram no Edge e cobriram desktop e viewport de celular, incluindo a jornada de compra, o conflito de estoque, a busca, os filtros e o carregamento local das imagens. Após reiniciar os containers de ensaio, o catálogo e as compras permaneceram iguais. A cobertura de acessibilidade inclui controles rotulados, foco e navegação da cesta pelo teclado. Uma auditoria com leitor de tela ainda está pendente.
