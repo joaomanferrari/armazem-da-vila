@@ -36,11 +36,13 @@ test('catálogo, cesta persistente, compra, histórico e conflito no celular', a
   await oats.getByRole('button', { name: 'Adicionar' }).click();
   const sale = await request.post('/api/orders', {data:{ items:[{productId:other.id,quantity:other.stock}] }});
   expect(sale.status()).toBe(201);
+  await page.getByRole('button', { name: /Ver cesta/ }).click();
   await basket.getByRole('button', { name: 'Finalizar compra' }).click();
-  await expect(page.getByText(/Estoque insuficiente para Aveia/)).toBeVisible();
+  await expect(basket.getByText(/Estoque insuficiente para Aveia/)).toBeVisible();
   await expect(basket.getByText('1 item')).toBeVisible();
-  await expect(oats.getByRole('button', {name:'Adicionar'})).toBeDisabled();
   await basket.getByRole('button', {name:'Remover'}).click();
   await expect(basket.getByText('A cesta está vazia.')).toBeVisible();
+  await page.getByRole('button', {name:'Fechar cesta'}).click();
+  await expect(oats.getByRole('button', {name:'Adicionar'})).toBeDisabled();
   expect(errors).toEqual([]);
 });
